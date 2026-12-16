@@ -2,7 +2,7 @@
   "actionTypes": {
     "apply-migration": {
       "apiName": "apply-migration",
-      "description": "Applies a migration record to affected bunken schemes, updating the applied timestamp and affected entity count.",
+      "description": "Applies a schema migration between Bunken scheme versions and records the outcome.",
       "displayName": "Apply Migration",
       "operations": [
         {
@@ -11,22 +11,22 @@
         }
       ],
       "parameters": {
-        "affectedEntityCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "AffectedEntityCount",
-          "required": false,
-          "typeClasses": []
-        },
-        "appliedTimestamp": {
+        "appliedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "AppliedTimestamp",
-          "required": true,
+          "displayName": "AppliedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -44,6 +44,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -73,6 +82,15 @@
               }
             }
           }
+        },
+        "fromVersion": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "FromVersion",
+          "required": true,
+          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -124,16 +142,7 @@
           },
           "description": "",
           "displayName": "MigrationEdnPath",
-          "required": true,
-          "typeClasses": []
-        },
-        "migrationId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "MigrationId",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "migrationName": {
@@ -142,6 +151,33 @@
           },
           "description": "",
           "displayName": "MigrationName",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "toVersion": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ToVersion",
           "required": true,
           "typeClasses": []
         },
@@ -169,40 +205,31 @@
     },
     "compile-bunken-scheme": {
       "apiName": "compile-bunken-scheme",
-      "description": "Compiles a BunkenScheme's CLJS source into a WASM artifact, generating provenance and publication metadata files.",
+      "description": "Compiles a Bunken scheme .edn source into a WASM binary and updates the validation digest.",
       "displayName": "Compile Bunken Scheme",
       "operations": [
         {
-          "objectTypeApiName": "WasmArtifact",
+          "objectTypeApiName": "BunkenScheme",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "artifactId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ArtifactId",
-          "required": true,
-          "typeClasses": []
-        },
-        "binaryPath": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "BinaryPath",
-          "required": true,
-          "typeClasses": []
-        },
-        "buildTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "BuildTimestamp",
+          "displayName": "CanonicalTargetId",
           "required": false,
+          "typeClasses": []
+        },
+        "compiledWasmPath": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CompiledWasmPath",
+          "required": true,
           "typeClasses": []
         },
         "createdAt": {
@@ -220,6 +247,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -285,49 +321,49 @@
             }
           }
         },
-        "isPublished": {
+        "lastCompiledAt": {
           "dataType": {
-            "type": "boolean"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "IsPublished",
+          "displayName": "LastCompiledAt",
           "required": false,
           "typeClasses": []
         },
-        "provenanceEdnPath": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProvenanceEdnPath",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "schemeName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SchemeName",
           "required": true,
           "typeClasses": []
         },
-        "publicationEdnPath": {
+        "sourceEdnPath": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PublicationEdnPath",
+          "displayName": "SourceEdnPath",
           "required": true,
-          "typeClasses": []
-        },
-        "schemeId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SchemeId",
-          "required": false,
-          "typeClasses": []
-        },
-        "sizeBytes": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "SizeBytes",
-          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -354,7 +390,7 @@
     },
     "publish-wasm-artifact": {
       "apiName": "publish-wasm-artifact",
-      "description": "Marks a WASM artifact as published, making it available for bundling into appview packages.",
+      "description": "Publishes a compiled WASM artifact with provenance and publication metadata.",
       "displayName": "Publish WASM Artifact",
       "operations": [
         {
@@ -363,30 +399,21 @@
         }
       ],
       "parameters": {
-        "artifactId": {
+        "artifactDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ArtifactId",
+          "displayName": "ArtifactDigest",
           "required": true,
           "typeClasses": []
         },
-        "binaryPath": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BinaryPath",
-          "required": true,
-          "typeClasses": []
-        },
-        "buildTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "BuildTimestamp",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -405,6 +432,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -470,12 +506,12 @@
             }
           }
         },
-        "isPublished": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsPublished",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -494,24 +530,33 @@
           },
           "description": "",
           "displayName": "PublicationEdnPath",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
-        "schemeId": {
+        "publicationStatus": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SchemeId",
+          "displayName": "PublicationStatus",
+          "required": true,
+          "typeClasses": []
+        },
+        "publishedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "PublishedAt",
           "required": false,
           "typeClasses": []
         },
-        "sizeBytes": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "SizeBytes",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -539,7 +584,7 @@
     },
     "register-in-kotoba-collection": {
       "apiName": "register-in-kotoba-collection",
-      "description": "Adds an AppviewPackage entry to a KotobaCollection registry, updating the entry count and sync timestamp.",
+      "description": "Registers a WASM artifact into a Kotoba S-form collection for ontology resolution.",
       "displayName": "Register in Kotoba Collection",
       "operations": [
         {
@@ -548,13 +593,13 @@
         }
       ],
       "parameters": {
-        "collectionId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CollectionId",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "collectionName": {
@@ -581,6 +626,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -664,31 +718,40 @@
           "required": false,
           "typeClasses": []
         },
-        "lastSynced": {
+        "lastSyncedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastSynced",
+          "displayName": "LastSyncedAt",
           "required": false,
           "typeClasses": []
         },
-        "packageId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PackageId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "registryPath": {
+        "registryKey": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RegistryPath",
+          "displayName": "RegistryKey",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -715,7 +778,7 @@
     },
     "run-bunken-test-suite": {
       "apiName": "run-bunken-test-suite",
-      "description": "Executes a test suite against the current bunken scheme and updates the pass rate and last run timestamp.",
+      "description": "Executes the Vitest test suite for scheme parity and Kotoba collection validation.",
       "displayName": "Run Bunken Test Suite",
       "operations": [
         {
@@ -724,6 +787,24 @@
         }
       ],
       "parameters": {
+        "allPassed": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "AllPassed",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -739,6 +820,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -768,6 +858,15 @@
               }
             }
           }
+        },
+        "failCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "FailCount",
+          "required": false,
+          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -804,40 +903,49 @@
             }
           }
         },
-        "lastRunTimestamp": {
+        "lastRunAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastRunTimestamp",
+          "displayName": "LastRunAt",
           "required": false,
           "typeClasses": []
         },
-        "passRate": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "PassRate",
-          "required": false,
-          "typeClasses": []
-        },
-        "runnerType": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RunnerType",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "passCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "PassCount",
           "required": true,
           "typeClasses": []
         },
-        "schemeId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SchemeId",
+          "displayName": "RepositoryAnchorId",
           "required": false,
+          "typeClasses": []
+        },
+        "suiteName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SuiteName",
+          "required": true,
           "typeClasses": []
         },
         "testFilePath": {
@@ -846,24 +954,6 @@
           },
           "description": "",
           "displayName": "TestFilePath",
-          "required": true,
-          "typeClasses": []
-        },
-        "testSuiteId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "TestSuiteId",
-          "required": true,
-          "typeClasses": []
-        },
-        "testSuiteName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "TestSuiteName",
           "required": true,
           "typeClasses": []
         },
@@ -892,117 +982,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for network-awai/app-bunken under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AppviewPackage": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1011,19 +1093,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "bundledArtifact",
+          "apiName": "sourceCollection",
           "cardinality": "ONE",
-          "displayName": "bundledArtifact",
-          "foreignKeyPropertyApiName": "artifactId",
-          "linkTypeRid": "ri.WasmArtifact.wasm-bundled-in-package.AppviewPackage",
-          "objectTypeApiName": "WasmArtifact",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "registeredCollections",
-          "cardinality": "MANY",
-          "displayName": "registeredCollections",
-          "linkTypeRid": "ri.AppviewPackage.package-registered-in-collection.KotobaCollection",
+          "displayName": "sourceCollection",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.KotobaCollection.bundles-package.AppviewPackage",
           "objectTypeApiName": "KotobaCollection",
           "status": "ACTIVE"
         }
@@ -1032,7 +1106,7 @@
         "aliases": [],
         "apiName": "AppviewPackage",
         "datasources": [],
-        "description": "An appview package that bundles a WASM bunken artifact with a Kotoba JSON-LD manifest for dApp consumption.",
+        "description": "An appview package manifest that bundles Kotoba JSON-LD and TypeScript source for deployment.",
         "displayName": "Appview Package",
         "icon": {
           "color": "#2D72D2",
@@ -1040,14 +1114,26 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "packageId",
+        "primaryKey": "entityId",
         "properties": {
-          "artifactId": {
+          "buildTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "BuildTimestamp",
+            "rid": "ri.AppviewPackage.buildTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ArtifactId",
-            "rid": "ri.AppviewPackage.artifactId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AppviewPackage.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1072,6 +1158,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.AppviewPackage.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.AppviewPackage.entityId",
             "status": {
               "type": "active"
             },
@@ -1114,36 +1212,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isDeployed": {
+          "kotobaJsonldPath": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsDeployed",
-            "rid": "ri.AppviewPackage.isDeployed",
+            "displayName": "KotobaJsonldPath",
+            "rid": "ri.AppviewPackage.kotobaJsonldPath",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "kotodamaJsonldPath": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "KotodamaJsonldPath",
-            "rid": "ri.AppviewPackage.kotodamaJsonldPath",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "packageId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "PackageId",
-            "rid": "ri.AppviewPackage.packageId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AppviewPackage.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1168,6 +1254,18 @@
             },
             "displayName": "PackageVersion",
             "rid": "ri.AppviewPackage.packageVersion",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AppviewPackage.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1201,14 +1299,14 @@
         },
         "rid": "ri.AppviewPackage",
         "status": "ACTIVE",
-        "titleProperty": "packageId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "BunkenScheme": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1217,28 +1315,47 @@
       },
       "linkTypes": [
         {
-          "apiName": "producedArtifacts",
+          "apiName": "sourceSchemes",
           "cardinality": "MANY",
-          "displayName": "producedArtifacts",
-          "linkTypeRid": "ri.BunkenScheme.scheme-produces-wasm.WasmArtifact",
+          "displayName": "sourceSchemes",
+          "linkTypeRid": "ri.BunkenScheme.compiles-to-wasm-artifact.WasmArtifact",
           "objectTypeApiName": "WasmArtifact",
           "status": "ACTIVE"
         },
         {
-          "apiName": "validationSuites",
-          "cardinality": "MANY",
-          "displayName": "validationSuites",
-          "linkTypeRid": "ri.BunkenScheme.scheme-validated-by-test.BunkenTestSuite",
+          "apiName": "sourceScheme",
+          "cardinality": "ONE",
+          "displayName": "sourceScheme",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.MigrationRecord.migrates-from-scheme.BunkenScheme",
+          "objectTypeApiName": "MigrationRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "validatedScheme",
+          "cardinality": "ONE",
+          "displayName": "validatedScheme",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.BunkenTestSuite.validates-scheme.BunkenScheme",
           "objectTypeApiName": "BunkenTestSuite",
           "status": "ACTIVE"
         },
         {
-          "apiName": "appliedMigration",
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "appliedMigration",
-          "foreignKeyPropertyApiName": "migrationId",
-          "linkTypeRid": "ri.MigrationRecord.migration-affects-scheme.BunkenScheme",
-          "objectTypeApiName": "MigrationRecord",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.bunken-scheme-registry-to-repository-anchor.BunkenScheme",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.bunken-scheme-registry-to-canonical-parent.BunkenScheme",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1246,7 +1363,7 @@
         "aliases": [],
         "apiName": "BunkenScheme",
         "datasources": [],
-        "description": "A Clojure/CLJS bunken scheme definition that governs document classification and structure within the aiueos system.",
+        "description": "A Clojure/CLJS scheme definition compiled to WASM for the Bunken domain-specific language.",
         "displayName": "Bunken Scheme",
         "icon": {
           "color": "#2D72D2",
@@ -1254,14 +1371,26 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "schemeId",
+        "primaryKey": "entityId",
         "properties": {
-          "cljkSourcePath": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CljkSourcePath",
-            "rid": "ri.BunkenScheme.cljkSourcePath",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BunkenScheme.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "compiledWasmPath": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CompiledWasmPath",
+            "rid": "ri.BunkenScheme.compiledWasmPath",
             "status": {
               "type": "active"
             },
@@ -1292,6 +1421,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.BunkenScheme.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1316,48 +1457,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsActive",
-            "rid": "ri.BunkenScheme.isActive",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastModified": {
+          "lastCompiledAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastModified",
-            "rid": "ri.BunkenScheme.lastModified",
+            "displayName": "LastCompiledAt",
+            "rid": "ri.BunkenScheme.lastCompiledAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "migrationId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MigrationId",
-            "rid": "ri.BunkenScheme.migrationId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BunkenScheme.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "schemeId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SchemeId",
-            "rid": "ri.BunkenScheme.schemeId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BunkenScheme.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1411,30 +1540,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "version": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "Version",
-            "rid": "ri.BunkenScheme.version",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.BunkenScheme",
         "status": "ACTIVE",
-        "titleProperty": "schemeId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "BunkenTestSuite": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1443,11 +1560,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "validatedScheme",
-          "cardinality": "ONE",
-          "displayName": "validatedScheme",
-          "foreignKeyPropertyApiName": "schemeId",
-          "linkTypeRid": "ri.BunkenScheme.scheme-validated-by-test.BunkenTestSuite",
+          "apiName": "validationSuites",
+          "cardinality": "MANY",
+          "displayName": "validationSuites",
+          "linkTypeRid": "ri.BunkenTestSuite.validates-scheme.BunkenScheme",
           "objectTypeApiName": "BunkenScheme",
           "status": "ACTIVE"
         }
@@ -1456,7 +1572,7 @@
         "aliases": [],
         "apiName": "BunkenTestSuite",
         "datasources": [],
-        "description": "A test suite (Vitest or CLJS parity test) that validates bunken scheme correctness and Kotoba collection integrity.",
+        "description": "A Vitest-based test suite validating Bunken scheme parity and Kotoba collection behavior.",
         "displayName": "Bunken Test Suite",
         "icon": {
           "color": "#2D72D2",
@@ -1464,8 +1580,32 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "testSuiteId",
+        "primaryKey": "entityId",
         "properties": {
+          "allPassed": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "AllPassed",
+            "rid": "ri.BunkenTestSuite.allPassed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BunkenTestSuite.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1490,12 +1630,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.BunkenTestSuite.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
             },
             "displayName": "ExecutionMode",
             "rid": "ri.BunkenTestSuite.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "failCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "FailCount",
+            "rid": "ri.BunkenTestSuite.failCount",
             "status": {
               "type": "active"
             },
@@ -1514,48 +1678,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastRunTimestamp": {
+          "lastRunAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastRunTimestamp",
-            "rid": "ri.BunkenTestSuite.lastRunTimestamp",
+            "displayName": "LastRunAt",
+            "rid": "ri.BunkenTestSuite.lastRunAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "passRate": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "PassRate",
-            "rid": "ri.BunkenTestSuite.passRate",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "runnerType": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RunnerType",
-            "rid": "ri.BunkenTestSuite.runnerType",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BunkenTestSuite.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "schemeId": {
+          "passCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "PassCount",
+            "rid": "ri.BunkenTestSuite.passCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SchemeId",
-            "rid": "ri.BunkenTestSuite.schemeId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BunkenTestSuite.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "suiteName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SuiteName",
+            "rid": "ri.BunkenTestSuite.suiteName",
             "status": {
               "type": "active"
             },
@@ -1568,30 +1744,6 @@
             },
             "displayName": "TestFilePath",
             "rid": "ri.BunkenTestSuite.testFilePath",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "testSuiteId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "TestSuiteId",
-            "rid": "ri.BunkenTestSuite.testSuiteId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "testSuiteName": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "TestSuiteName",
-            "rid": "ri.BunkenTestSuite.testSuiteName",
             "status": {
               "type": "active"
             },
@@ -1625,14 +1777,14 @@
         },
         "rid": "ri.BunkenTestSuite",
         "status": "ACTIVE",
-        "titleProperty": "testSuiteId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "KotobaCollection": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1641,11 +1793,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "containingPackages",
+          "apiName": "collectionEntries",
           "cardinality": "ONE",
-          "displayName": "containingPackages",
-          "foreignKeyPropertyApiName": "packageId",
-          "linkTypeRid": "ri.AppviewPackage.package-registered-in-collection.KotobaCollection",
+          "displayName": "collectionEntries",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.WasmArtifact.registered-in-collection.KotobaCollection",
+          "objectTypeApiName": "WasmArtifact",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "bundledPackages",
+          "cardinality": "MANY",
+          "displayName": "bundledPackages",
+          "linkTypeRid": "ri.KotobaCollection.bundles-package.AppviewPackage",
           "objectTypeApiName": "AppviewPackage",
           "status": "ACTIVE"
         }
@@ -1654,7 +1814,7 @@
         "aliases": [],
         "apiName": "KotobaCollection",
         "datasources": [],
-        "description": "A Kotoba S-form collection entry that registers and indexes bunken scheme artifacts for discovery and consumption.",
+        "description": "A Kotoba S-form collection entry that registers and indexes Bunken scheme artifacts.",
         "displayName": "Kotoba Collection",
         "icon": {
           "color": "#2D72D2",
@@ -1662,14 +1822,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "collectionId",
+        "primaryKey": "entityId",
         "properties": {
-          "collectionId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CollectionId",
-            "rid": "ri.KotobaCollection.collectionId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KotobaCollection.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1706,6 +1866,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.KotobaCollection.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.KotobaCollection.entityId",
             "status": {
               "type": "active"
             },
@@ -1760,36 +1932,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastSynced": {
+          "lastSyncedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastSynced",
-            "rid": "ri.KotobaCollection.lastSynced",
+            "displayName": "LastSyncedAt",
+            "rid": "ri.KotobaCollection.lastSyncedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "packageId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PackageId",
-            "rid": "ri.KotobaCollection.packageId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KotobaCollection.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "registryPath": {
+          "registryKey": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RegistryPath",
-            "rid": "ri.KotobaCollection.registryPath",
+            "displayName": "RegistryKey",
+            "rid": "ri.KotobaCollection.registryKey",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KotobaCollection.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1823,14 +2007,14 @@
         },
         "rid": "ri.KotobaCollection",
         "status": "ACTIVE",
-        "titleProperty": "collectionId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "MigrationRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1839,10 +2023,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "affectedSchemes",
+          "apiName": "migrationRecords",
           "cardinality": "MANY",
-          "displayName": "affectedSchemes",
-          "linkTypeRid": "ri.MigrationRecord.migration-affects-scheme.BunkenScheme",
+          "displayName": "migrationRecords",
+          "linkTypeRid": "ri.MigrationRecord.migrates-from-scheme.BunkenScheme",
           "objectTypeApiName": "BunkenScheme",
           "status": "ACTIVE"
         }
@@ -1851,7 +2035,7 @@
         "aliases": [],
         "apiName": "MigrationRecord",
         "datasources": [],
-        "description": "A record of schema or data migration applied to bunken artifacts, tracked via migration.edn.",
+        "description": "A record tracking schema or data migration between Bunken scheme versions.",
         "displayName": "Migration Record",
         "icon": {
           "color": "#2D72D2",
@@ -1859,26 +2043,26 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "migrationId",
+        "primaryKey": "entityId",
         "properties": {
-          "affectedEntityCount": {
+          "appliedAt": {
             "dataType": {
-              "type": "integer"
+              "type": "timestamp"
             },
-            "displayName": "AffectedEntityCount",
-            "rid": "ri.MigrationRecord.affectedEntityCount",
+            "displayName": "AppliedAt",
+            "rid": "ri.MigrationRecord.appliedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "appliedTimestamp": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "AppliedTimestamp",
-            "rid": "ri.MigrationRecord.appliedTimestamp",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MigrationRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1909,12 +2093,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.MigrationRecord.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
             },
             "displayName": "ExecutionMode",
             "rid": "ri.MigrationRecord.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "fromVersion": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "FromVersion",
+            "rid": "ri.MigrationRecord.fromVersion",
             "status": {
               "type": "active"
             },
@@ -1957,24 +2165,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "migrationId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "MigrationId",
-            "rid": "ri.MigrationRecord.migrationId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "migrationName": {
             "dataType": {
               "type": "string"
             },
             "displayName": "MigrationName",
             "rid": "ri.MigrationRecord.migrationName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MigrationRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MigrationRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "toVersion": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ToVersion",
+            "rid": "ri.MigrationRecord.toVersion",
             "status": {
               "type": "active"
             },
@@ -2008,14 +2240,14 @@
         },
         "rid": "ri.MigrationRecord",
         "status": "ACTIVE",
-        "titleProperty": "migrationId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "WasmArtifact": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2024,20 +2256,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceScheme",
+          "apiName": "compiledArtifacts",
           "cardinality": "ONE",
-          "displayName": "sourceScheme",
-          "foreignKeyPropertyApiName": "schemeId",
-          "linkTypeRid": "ri.BunkenScheme.scheme-produces-wasm.WasmArtifact",
+          "displayName": "compiledArtifacts",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.BunkenScheme.compiles-to-wasm-artifact.WasmArtifact",
           "objectTypeApiName": "BunkenScheme",
           "status": "ACTIVE"
         },
         {
-          "apiName": "containingPackages",
+          "apiName": "registeredArtifacts",
           "cardinality": "MANY",
-          "displayName": "containingPackages",
-          "linkTypeRid": "ri.WasmArtifact.wasm-bundled-in-package.AppviewPackage",
-          "objectTypeApiName": "AppviewPackage",
+          "displayName": "registeredArtifacts",
+          "linkTypeRid": "ri.WasmArtifact.registered-in-collection.KotobaCollection",
+          "objectTypeApiName": "KotobaCollection",
           "status": "ACTIVE"
         }
       ],
@@ -2045,7 +2277,7 @@
         "aliases": [],
         "apiName": "WasmArtifact",
         "datasources": [],
-        "description": "A compiled WebAssembly binary produced from a bunken scheme, with associated provenance and publication metadata.",
+        "description": "A published WebAssembly binary artifact with provenance and publication metadata.",
         "displayName": "WASM Artifact",
         "icon": {
           "color": "#2D72D2",
@@ -2053,38 +2285,26 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "artifactId",
+        "primaryKey": "entityId",
         "properties": {
-          "artifactId": {
+          "artifactDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ArtifactId",
-            "rid": "ri.WasmArtifact.artifactId",
+            "displayName": "ArtifactDigest",
+            "rid": "ri.WasmArtifact.artifactDigest",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "binaryPath": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BinaryPath",
-            "rid": "ri.WasmArtifact.binaryPath",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "buildTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "BuildTimestamp",
-            "rid": "ri.WasmArtifact.buildTimestamp",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.WasmArtifact.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2115,6 +2335,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.WasmArtifact.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -2139,12 +2371,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPublished": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsPublished",
-            "rid": "ri.WasmArtifact.isPublished",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.WasmArtifact.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -2175,24 +2407,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "schemeId": {
+          "publicationStatus": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SchemeId",
-            "rid": "ri.WasmArtifact.schemeId",
+            "displayName": "PublicationStatus",
+            "rid": "ri.WasmArtifact.publicationStatus",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sizeBytes": {
+          "publishedAt": {
             "dataType": {
-              "type": "integer"
+              "type": "timestamp"
             },
-            "displayName": "SizeBytes",
-            "rid": "ri.WasmArtifact.sizeBytes",
+            "displayName": "PublishedAt",
+            "rid": "ri.WasmArtifact.publishedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.WasmArtifact.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2226,57 +2470,179 @@
         },
         "rid": "ri.WasmArtifact",
         "status": "ACTIVE",
-        "titleProperty": "artifactId"
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "bunkenSchemeRegistryGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "bunkenSchemeRegistryGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.bunken-scheme-registry-to-repository-anchor.BunkenScheme",
+          "objectTypeApiName": "BunkenScheme",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "bunkenSchemeRegistryDomainItems",
+          "cardinality": "MANY",
+          "displayName": "bunkenSchemeRegistryDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.bunken-scheme-registry-to-canonical-parent.BunkenScheme",
+          "objectTypeApiName": "BunkenScheme",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "networkAwaiAppBunken",
-    "description": "Ontology for managing Clojure/CLJS bunken (文鑑) scheme artifacts, their WASM compilations, Kotoba S-form collections, and publication provenance within the network-awai ecosystem.",
+    "description": "Ontology for managing Bunken WASM scheme artifacts, Kotoba collections, and migration records within the network-awai/app-bunken pipeline.",
     "displayName": "Bunken Scheme Registry",
     "rid": "ri.ontology.main.ontology.network-awai-app-bunken-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

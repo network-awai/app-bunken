@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace runBunkenTestSuite {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    allPassed: {
+      displayName: 'AllPassed';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -23,11 +35,23 @@ export namespace runBunkenTestSuite {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    failCount: {
+      displayName: 'FailCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -35,44 +59,38 @@ export namespace runBunkenTestSuite {
       nullable: false;
       type: 'string';
     };
-    lastRunTimestamp: {
-      displayName: 'LastRunTimestamp';
+    lastRunAt: {
+      displayName: 'LastRunAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    passRate: {
-      displayName: 'PassRate';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'double';
-    };
-    runnerType: {
-      displayName: 'RunnerType';
-      multiplicity: false;
-      nullable: false;
       type: 'string';
     };
-    schemeId: {
-      displayName: 'SchemeId';
+    passCount: {
+      displayName: 'PassCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    suiteName: {
+      displayName: 'SuiteName';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     testFilePath: {
       displayName: 'TestFilePath';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    testSuiteId: {
-      displayName: 'TestSuiteId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    testSuiteName: {
-      displayName: 'TestSuiteName';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -92,30 +110,36 @@ export namespace runBunkenTestSuite {
   };
 
   /**
-   * Executes a test suite against the current bunken scheme and updates the pass rate and last run timestamp.
+   * Executes the Vitest test suite for scheme parity and Kotoba collection validation.
    */
   export interface Params {
+    readonly allPassed?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
+
+    readonly failCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastRunTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lastRunAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly passRate?: ActionParam.PrimitiveType<'double'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly runnerType: ActionParam.PrimitiveType<'string'>;
+    readonly passCount: ActionParam.PrimitiveType<'integer'>;
 
-    readonly schemeId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly suiteName: ActionParam.PrimitiveType<'string'>;
 
     readonly testFilePath: ActionParam.PrimitiveType<'string'>;
-
-    readonly testSuiteId: ActionParam.PrimitiveType<'string'>;
-
-    readonly testSuiteName: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace runBunkenTestSuite {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Executes a test suite against the current bunken scheme and updates the pass rate and last run timestamp.
+     * Executes the Vitest test suite for scheme parity and Kotoba collection validation.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: runBunkenTestSuite.Params,
@@ -140,30 +164,33 @@ export namespace runBunkenTestSuite {
 }
 
 /**
- * Executes a test suite against the current bunken scheme and updates the pass rate and last run timestamp.
+ * Executes the Vitest test suite for scheme parity and Kotoba collection validation.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"boolean">} [allPassed]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"integer">} [failCount]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastRunTimestamp]
- * @param {ActionParam.PrimitiveType<"double">} [passRate]
- * @param {ActionParam.PrimitiveType<"string">} runnerType
- * @param {ActionParam.PrimitiveType<"string">} [schemeId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastRunAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} passCount
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} suiteName
  * @param {ActionParam.PrimitiveType<"string">} testFilePath
- * @param {ActionParam.PrimitiveType<"string">} testSuiteId
- * @param {ActionParam.PrimitiveType<"string">} testSuiteName
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface runBunkenTestSuite extends ActionDefinition<runBunkenTestSuite.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'runBunkenTestSuite';
-    description: 'Executes a test suite against the current bunken scheme and updates the pass rate and last run timestamp.';
+    description: 'Executes the Vitest test suite for scheme parity and Kotoba collection validation.';
     displayName: 'Run Bunken Test Suite';
     modifiedEntities: {
       BunkenTestSuite: {

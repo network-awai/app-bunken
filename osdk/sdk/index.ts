@@ -14,8 +14,10 @@ export {
   AppviewPackage,
   BunkenScheme,
   BunkenTestSuite,
+  RepositoryAnchor,
   KotobaCollection,
   MigrationRecord,
+  SekaiShushuDomain,
   WasmArtifact,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

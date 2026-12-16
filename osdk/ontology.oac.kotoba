@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "network-awai/app-bunken")
   (:iri-base "https://itonami.cloud/ns/bunken-scheme-registry#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :bunken-scheme-registry/BunkenScheme
     (:extends [:kotoba/Resource])
-    (:implements [:bunken-scheme-registry/DomainGovernedArtifact])
-    (:primary-key :bunken-scheme-registry/schemeId)
-    (:required [:bunken-scheme-registry/schemeId :bunken-scheme-registry/schemeName :bunken-scheme-registry/sourceEdnPath :bunken-scheme-registry/cljkSourcePath :bunken-scheme-registry/version :bunken-scheme-registry/isActive :bunken-scheme-registry/lastModified :bunken-scheme-registry/migrationId])
-    (:invariant "Every BunkenScheme must have exactly one active WasmArtifact; a scheme with no active artifact is in an invalid state.")
-    (:meaning "governing-class"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :bunken-scheme-registry/entityId)
+    (:required [:bunken-scheme-registry/entityId :bunken-scheme-registry/schemeName :bunken-scheme-registry/sourceEdnPath :bunken-scheme-registry/compiledWasmPath :bunken-scheme-registry/lastCompiledAt])
+    (:invariant "A BunkenScheme must have a non-empty validationDigest before executionMode can be set to VALIDATE_AND_EXECUTE.")
+    (:meaning "Represents a Bunken domain-specific language scheme definition compiled to WASM."))
 
   (class :bunken-scheme-registry/WasmArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:bunken-scheme-registry/DomainGovernedArtifact])
-    (:primary-key :bunken-scheme-registry/artifactId)
-    (:required [:bunken-scheme-registry/artifactId :bunken-scheme-registry/binaryPath :bunken-scheme-registry/provenanceEdnPath :bunken-scheme-registry/publicationEdnPath :bunken-scheme-registry/buildTimestamp :bunken-scheme-registry/sizeBytes :bunken-scheme-registry/isPublished :bunken-scheme-registry/schemeId])
-    (:invariant "A WasmArtifact's provenanceEdnPath must resolve to a file that references its sourceScheme's schemeId; orphaned provenance is forbidden.")
-    (:meaning "provenance-class"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :bunken-scheme-registry/entityId)
+    (:required [:bunken-scheme-registry/entityId :bunken-scheme-registry/artifactDigest :bunken-scheme-registry/publicationStatus :bunken-scheme-registry/provenanceEdnPath :bunken-scheme-registry/publicationEdnPath :bunken-scheme-registry/publishedAt])
+    (:invariant "A WasmArtifact's artifactDigest must match the SHA-256 of the compiled binary referenced by its source BunkenScheme.")
+    (:meaning "Encapsulates a published WebAssembly binary with full provenance tracking."))
 
   (class :bunken-scheme-registry/KotobaCollection
     (:extends [:kotoba/Resource])
-    (:implements [:bunken-scheme-registry/DomainGovernedArtifact])
-    (:primary-key :bunken-scheme-registry/collectionId)
-    (:required [:bunken-scheme-registry/collectionId :bunken-scheme-registry/collectionName :bunken-scheme-registry/registryPath :bunken-scheme-registry/entryCount :bunken-scheme-registry/lastSynced :bunken-scheme-registry/isActive :bunken-scheme-registry/packageId])
-    (:invariant "Every AppviewPackage registered in a KotobaCollection must have isDeployed set to true; undeployed packages cannot be indexed.")
-    (:meaning "registry-class"))
-
-  (class :bunken-scheme-registry/AppviewPackage
-    (:extends [:kotoba/Resource])
-    (:implements [:bunken-scheme-registry/DomainGovernedArtifact])
-    (:primary-key :bunken-scheme-registry/packageId)
-    (:required [:bunken-scheme-registry/packageId :bunken-scheme-registry/packageName :bunken-scheme-registry/kotodamaJsonldPath :bunken-scheme-registry/entryPointPath :bunken-scheme-registry/packageVersion :bunken-scheme-registry/isDeployed :bunken-scheme-registry/artifactId])
-    (:invariant "A BunkenTestSuite with runnerType 'cljs-test' must reference a BunkenScheme whose cljkSourcePath matches the test's scheme_parity_test targe")
-    (:meaning "parity-class"))
-
-  (class :bunken-scheme-registry/BunkenTestSuite
-    (:extends [:kotoba/Resource])
-    (:implements [:bunken-scheme-registry/DomainGovernedArtifact])
-    (:primary-key :bunken-scheme-registry/testSuiteId)
-    (:required [:bunken-scheme-registry/testSuiteId :bunken-scheme-registry/testSuiteName :bunken-scheme-registry/testFilePath :bunken-scheme-registry/runnerType :bunken-scheme-registry/lastRunTimestamp :bunken-scheme-registry/passRate :bunken-scheme-registry/schemeId])
-    (:invariant "A MigrationRecord with isReversible set to false must not be applied to any BunkenScheme that currently has an active WasmArtifact.")
-    (:meaning "guard-class"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :bunken-scheme-registry/entityId)
+    (:required [:bunken-scheme-registry/entityId :bunken-scheme-registry/collectionName :bunken-scheme-registry/registryKey :bunken-scheme-registry/entryCount :bunken-scheme-registry/isActive :bunken-scheme-registry/lastSyncedAt])
+    (:invariant "A KotobaCollection must have isActive=true before any WasmArtifact can be registered into it.")
+    (:meaning "S-form collection that indexes and resolves Bunken scheme artifacts via Kotoba registry."))
 
   (class :bunken-scheme-registry/MigrationRecord
     (:extends [:kotoba/Resource])
-    (:implements [:bunken-scheme-registry/DomainGovernedArtifact])
-    (:primary-key :bunken-scheme-registry/migrationId)
-    (:required [:bunken-scheme-registry/migrationId :bunken-scheme-registry/migrationName :bunken-scheme-registry/migrationEdnPath :bunken-scheme-registry/appliedTimestamp :bunken-scheme-registry/isReversible :bunken-scheme-registry/affectedEntityCount])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A record of schema or data migration applied to bunken artifacts, tracked via migration.edn."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :bunken-scheme-registry/entityId)
+    (:required [:bunken-scheme-registry/entityId :bunken-scheme-registry/migrationName :bunken-scheme-registry/fromVersion :bunken-scheme-registry/toVersion :bunken-scheme-registry/migrationEdnPath :bunken-scheme-registry/appliedAt :bunken-scheme-registry/isReversible])
+    (:invariant "A MigrationRecord's fromVersion and toVersion must both resolve to existing BunkenScheme entities.")
+    (:meaning "Tracks versioned schema transitions between Bunken scheme versions."))
 
-  (relation :bunken-scheme-registry/schemeProducesWasm
+  (class :bunken-scheme-registry/BunkenTestSuite
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :bunken-scheme-registry/entityId)
+    (:required [:bunken-scheme-registry/entityId :bunken-scheme-registry/suiteName :bunken-scheme-registry/testFilePath :bunken-scheme-registry/passCount :bunken-scheme-registry/failCount :bunken-scheme-registry/lastRunAt :bunken-scheme-registry/allPassed])
+    (:invariant "A BunkenTestSuite's allPassed flag must be true before its associated BunkenScheme can advance to published status.")
+    (:meaning "Validates scheme parity and Kotoba collection behavior through Vitest execution."))
+
+  (class :bunken-scheme-registry/AppviewPackage
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :bunken-scheme-registry/entityId)
+    (:required [:bunken-scheme-registry/entityId :bunken-scheme-registry/packageName :bunken-scheme-registry/packageVersion :bunken-scheme-registry/kotobaJsonldPath :bunken-scheme-registry/entryPointPath :bunken-scheme-registry/buildTimestamp])
+    (:invariant "An AppviewPackage's kotobaJsonldPath must reference a valid KotobaCollection entry.")
+    (:meaning "Bundles Kotoba JSON-LD and TypeScript source into a deployable appview package."))
+
+  (relation :bunken-scheme-registry/compilesToWasmArtifact
     (:from :bunken-scheme-registry/BunkenScheme)
     (:to :bunken-scheme-registry/WasmArtifact)
-    (:foreign-key :bunken-scheme-registry/schemeId))
+    (:foreign-key :bunken-scheme-registry/entityId))
 
-  (relation :bunken-scheme-registry/wasmBundledInPackage
+  (relation :bunken-scheme-registry/registeredInCollection
     (:from :bunken-scheme-registry/WasmArtifact)
-    (:to :bunken-scheme-registry/AppviewPackage)
-    (:foreign-key :bunken-scheme-registry/artifactId))
-
-  (relation :bunken-scheme-registry/packageRegisteredInCollection
-    (:from :bunken-scheme-registry/AppviewPackage)
     (:to :bunken-scheme-registry/KotobaCollection)
-    (:foreign-key :bunken-scheme-registry/packageId))
+    (:foreign-key :bunken-scheme-registry/entityId))
 
-  (relation :bunken-scheme-registry/schemeValidatedByTest
-    (:from :bunken-scheme-registry/BunkenScheme)
-    (:to :bunken-scheme-registry/BunkenTestSuite)
-    (:foreign-key :bunken-scheme-registry/schemeId))
-
-  (relation :bunken-scheme-registry/migrationAffectsScheme
+  (relation :bunken-scheme-registry/migratesFromScheme
     (:from :bunken-scheme-registry/MigrationRecord)
     (:to :bunken-scheme-registry/BunkenScheme)
-    (:foreign-key :bunken-scheme-registry/migrationId))
+    (:foreign-key :bunken-scheme-registry/entityId))
+
+  (relation :bunken-scheme-registry/validatesScheme
+    (:from :bunken-scheme-registry/BunkenTestSuite)
+    (:to :bunken-scheme-registry/BunkenScheme)
+    (:foreign-key :bunken-scheme-registry/entityId))
+
+  (relation :bunken-scheme-registry/bundlesPackage
+    (:from :bunken-scheme-registry/KotobaCollection)
+    (:to :bunken-scheme-registry/AppviewPackage)
+    (:foreign-key :bunken-scheme-registry/entityId))
+
+  (cross-relation :bunken-scheme-registry/bunkenSchemeRegistryToRepositoryAnchor
+    (:from :bunken-scheme-registry/BunkenScheme)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :bunken-scheme-registry/repositoryAnchorId))
+
+  (cross-relation :bunken-scheme-registry/bunkenSchemeRegistryToCanonicalParent
+    (:from :bunken-scheme-registry/BunkenScheme)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :bunken-scheme-registry/canonicalTargetId))
 
   (action :bunken-scheme-registry/compile-bunken-scheme
-    (:target :bunken-scheme-registry/WasmArtifact)
+    (:target :bunken-scheme-registry/BunkenScheme)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Compiles a BunkenScheme's CLJS source into a WASM artifact, generating provenance and publication metadata files."))
+    (:meaning "Compiles a Bunken scheme .edn source into a WASM binary and updates the validation digest."))
 
   (action :bunken-scheme-registry/publish-wasm-artifact
     (:target :bunken-scheme-registry/WasmArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a WASM artifact as published, making it available for bundling into appview packages."))
+    (:meaning "Publishes a compiled WASM artifact with provenance and publication metadata."))
 
   (action :bunken-scheme-registry/register-in-kotoba-collection
     (:target :bunken-scheme-registry/KotobaCollection)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Adds an AppviewPackage entry to a KotobaCollection registry, updating the entry count and sync timestamp."))
-
-  (action :bunken-scheme-registry/run-bunken-test-suite
-    (:target :bunken-scheme-registry/BunkenTestSuite)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Executes a test suite against the current bunken scheme and updates the pass rate and last run timestamp."))
+    (:meaning "Registers a WASM artifact into a Kotoba S-form collection for ontology resolution."))
 
   (action :bunken-scheme-registry/apply-migration
     (:target :bunken-scheme-registry/MigrationRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Applies a migration record to affected bunken schemes, updating the applied timestamp and affected entity count."))
+    (:meaning "Applies a schema migration between Bunken scheme versions and records the outcome."))
+
+  (action :bunken-scheme-registry/run-bunken-test-suite
+    (:target :bunken-scheme-registry/BunkenTestSuite)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Executes the Vitest test suite for scheme parity and Kotoba collection validation."))
 
 )

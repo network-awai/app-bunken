@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { WasmArtifact } from './WasmArtifact.js';
 import type { AppviewPackage } from './AppviewPackage.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -17,31 +18,34 @@ import type {
 
 export namespace KotobaCollection {
   export type PropertyKeys =
-    | 'collectionId'
+    | 'canonicalTargetId'
     | 'collectionName'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'entryCount'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
-    | 'lastSynced'
-    | 'packageId'
-    | 'registryPath'
+    | 'lastSyncedAt'
+    | 'ontologyVerificationState'
+    | 'registryKey'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly containingPackages: $SingleLinkAccessor<AppviewPackage>;
+    readonly bundledPackages: AppviewPackage.ObjectSet;
+    readonly collectionEntries: $SingleLinkAccessor<WasmArtifact>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CollectionId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly collectionId: $PropType['string'];
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -60,6 +64,12 @@ export namespace KotobaCollection {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -87,21 +97,27 @@ export namespace KotobaCollection {
     /**
      *   property status: active
      *
-     *   display name: 'LastSynced'
+     *   display name: 'LastSyncedAt'
      */
-    readonly lastSynced: $PropType['timestamp'] | undefined;
+    readonly lastSyncedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PackageId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly packageId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegistryPath'
+     *   display name: 'RegistryKey'
      */
-    readonly registryPath: $PropType['string'] | undefined;
+    readonly registryKey: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -135,16 +151,16 @@ export interface KotobaCollection extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'KotobaCollection';
-  primaryKeyApiName: 'collectionId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: KotobaCollection.ObjectSet;
     props: KotobaCollection.Props;
     linksType: KotobaCollection.Links;
     strictProps: KotobaCollection.StrictProps;
-    requiredProps: 'collectionId';
+    requiredProps: 'entityId';
     apiName: 'KotobaCollection';
-    description: 'A Kotoba S-form collection entry that registers and indexes bunken scheme artifacts for discovery and consumption.';
+    description: 'A Kotoba S-form collection entry that registers and indexes Bunken scheme artifacts.';
     displayName: 'Kotoba Collection';
     icon: {
       type: 'blueprint';
@@ -153,24 +169,25 @@ export interface KotobaCollection extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      containingPackages: $ObjectMetadata.Link<AppviewPackage, false>;
+      bundledPackages: $ObjectMetadata.Link<AppviewPackage, true>;
+      collectionEntries: $ObjectMetadata.Link<WasmArtifact, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'collectionId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CollectionId'
+       *   display name: 'CanonicalTargetId'
        */
-      collectionId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -189,6 +206,12 @@ export interface KotobaCollection extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,21 +239,27 @@ export interface KotobaCollection extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastSynced'
+       *   display name: 'LastSyncedAt'
        */
-      lastSynced: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastSyncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PackageId'
+       *   display name: 'OntologyVerificationState'
        */
-      packageId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegistryPath'
+       *   display name: 'RegistryKey'
        */
-      registryPath: $PropertyDef<'string', 'nullable', 'single'>;
+      registryKey: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -246,7 +275,7 @@ export interface KotobaCollection extends $ObjectTypeDefinition {
     };
     rid: 'ri.KotobaCollection';
     status: 'ACTIVE';
-    titleProperty: 'collectionId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -256,7 +285,7 @@ export const KotobaCollection = {
   type: 'object',
   apiName: 'KotobaCollection',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'collectionId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.KotobaCollection',

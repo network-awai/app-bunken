@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerInKotobaCollection {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    collectionId: {
-      displayName: 'CollectionId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     collectionName: {
@@ -34,6 +34,12 @@ export namespace registerInKotobaCollection {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     entryCount: {
       displayName: 'EntryCount';
@@ -59,22 +65,28 @@ export namespace registerInKotobaCollection {
       nullable: true;
       type: 'boolean';
     };
-    lastSynced: {
-      displayName: 'LastSynced';
+    lastSyncedAt: {
+      displayName: 'LastSyncedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    packageId: {
-      displayName: 'PackageId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    registryPath: {
-      displayName: 'RegistryPath';
+    registryKey: {
+      displayName: 'RegistryKey';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -92,16 +104,18 @@ export namespace registerInKotobaCollection {
   };
 
   /**
-   * Adds an AppviewPackage entry to a KotobaCollection registry, updating the entry count and sync timestamp.
+   * Registers a WASM artifact into a Kotoba S-form collection for ontology resolution.
    */
   export interface Params {
-    readonly collectionId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly collectionName: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly entryCount: ActionParam.PrimitiveType<'integer'>;
 
@@ -111,11 +125,13 @@ export namespace registerInKotobaCollection {
 
     readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastSynced?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lastSyncedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly packageId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly registryPath: ActionParam.PrimitiveType<'string'>;
+    readonly registryKey: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace registerInKotobaCollection {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Adds an AppviewPackage entry to a KotobaCollection registry, updating the entry count and sync timestamp.
+     * Registers a WASM artifact into a Kotoba S-form collection for ontology resolution.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerInKotobaCollection.Params,
@@ -140,30 +156,32 @@ export namespace registerInKotobaCollection {
 }
 
 /**
- * Adds an AppviewPackage entry to a KotobaCollection registry, updating the entry count and sync timestamp.
+ * Registers a WASM artifact into a Kotoba S-form collection for ontology resolution.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} collectionId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} collectionName
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"integer">} entryCount
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastSynced]
- * @param {ActionParam.PrimitiveType<"string">} [packageId]
- * @param {ActionParam.PrimitiveType<"string">} registryPath
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastSyncedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} registryKey
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerInKotobaCollection extends ActionDefinition<registerInKotobaCollection.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerInKotobaCollection';
-    description: 'Adds an AppviewPackage entry to a KotobaCollection registry, updating the entry count and sync timestamp.';
+    description: 'Registers a WASM artifact into a Kotoba S-form collection for ontology resolution.';
     displayName: 'Register in Kotoba Collection';
     modifiedEntities: {
       KotobaCollection: {

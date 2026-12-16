@@ -2,8 +2,10 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { WasmArtifact } from './WasmArtifact.js';
-import type { BunkenTestSuite } from './BunkenTestSuite.js';
 import type { MigrationRecord } from './MigrationRecord.js';
+import type { BunkenTestSuite } from './BunkenTestSuite.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,34 +21,42 @@ import type {
 
 export namespace BunkenScheme {
   export type PropertyKeys =
-    | 'cljkSourcePath'
+    | 'canonicalTargetId'
+    | 'compiledWasmPath'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'lastModified'
-    | 'migrationId'
-    | 'schemeId'
+    | 'lastCompiledAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'schemeName'
     | 'sourceEdnPath'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'version';
+    | 'validationDigest';
 
   export interface Links {
-    readonly appliedMigration: $SingleLinkAccessor<MigrationRecord>;
-    readonly producedArtifacts: WasmArtifact.ObjectSet;
-    readonly validationSuites: BunkenTestSuite.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly sourceScheme: $SingleLinkAccessor<MigrationRecord>;
+    readonly sourceSchemes: WasmArtifact.ObjectSet;
+    readonly validatedScheme: $SingleLinkAccessor<BunkenTestSuite>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CljkSourcePath'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly cljkSourcePath: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompiledWasmPath'
+     */
+    readonly compiledWasmPath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,6 +72,12 @@ export namespace BunkenScheme {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -74,27 +90,21 @@ export namespace BunkenScheme {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'LastCompiledAt'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly lastCompiledAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastModified'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastModified: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MigrationId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly migrationId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SchemeId'
-     */
-    readonly schemeId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -119,12 +129,6 @@ export namespace BunkenScheme {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Version'
-     */
-    readonly version: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -146,16 +150,16 @@ export interface BunkenScheme extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'BunkenScheme';
-  primaryKeyApiName: 'schemeId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: BunkenScheme.ObjectSet;
     props: BunkenScheme.Props;
     linksType: BunkenScheme.Links;
     strictProps: BunkenScheme.StrictProps;
-    requiredProps: 'schemeId';
+    requiredProps: 'entityId';
     apiName: 'BunkenScheme';
-    description: 'A Clojure/CLJS bunken scheme definition that governs document classification and structure within the aiueos system.';
+    description: 'A Clojure/CLJS scheme definition compiled to WASM for the Bunken domain-specific language.';
     displayName: 'Bunken Scheme';
     icon: {
       type: 'blueprint';
@@ -164,26 +168,34 @@ export interface BunkenScheme extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      appliedMigration: $ObjectMetadata.Link<MigrationRecord, false>;
-      producedArtifacts: $ObjectMetadata.Link<WasmArtifact, true>;
-      validationSuites: $ObjectMetadata.Link<BunkenTestSuite, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      sourceScheme: $ObjectMetadata.Link<MigrationRecord, false>;
+      sourceSchemes: $ObjectMetadata.Link<WasmArtifact, true>;
+      validatedScheme: $ObjectMetadata.Link<BunkenTestSuite, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'schemeId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CljkSourcePath'
+       *   display name: 'CanonicalTargetId'
        */
-      cljkSourcePath: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompiledWasmPath'
+       */
+      compiledWasmPath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,6 +211,12 @@ export interface BunkenScheme extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -211,27 +229,21 @@ export interface BunkenScheme extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'LastCompiledAt'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastCompiledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastModified'
+       *   display name: 'OntologyVerificationState'
        */
-      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MigrationId'
+       *   display name: 'RepositoryAnchorId'
        */
-      migrationId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SchemeId'
-       */
-      schemeId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -256,16 +268,10 @@ export interface BunkenScheme extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Version'
-       */
-      version: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.BunkenScheme';
     status: 'ACTIVE';
-    titleProperty: 'schemeId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -275,7 +281,7 @@ export const BunkenScheme = {
   type: 'object',
   apiName: 'BunkenScheme',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'schemeId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.BunkenScheme',
