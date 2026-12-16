@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for network-awai/app-bunken under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,23 +128,23 @@ export const objBunkenScheme = defineObject({
   apiName: "BunkenScheme",
   displayName: "Bunken Scheme",
   pluralDisplayName: "Bunken Schemes",
-  description: "A Clojure/CLJS bunken scheme definition that governs document classification and structure within the aiueos system.",
-  primaryKeyPropertyApiName: "schemeId",
-  titlePropertyApiName: "schemeId",
+  description: "A Clojure/CLJS scheme definition compiled to WASM for the Bunken domain-specific language.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    schemeId: str(),
+    entityId: str(),
     schemeName: str(),
     sourceEdnPath: str(),
-    cljkSourcePath: str(),
-    version: str(),
-    isActive: bool(),
-    lastModified: ts(),
-    migrationId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    compiledWasmPath: str(),
+    lastCompiledAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -110,23 +154,24 @@ export const objWasmArtifact = defineObject({
   apiName: "WasmArtifact",
   displayName: "WASM Artifact",
   pluralDisplayName: "WASM Artifacts",
-  description: "A compiled WebAssembly binary produced from a bunken scheme, with associated provenance and publication metadata.",
-  primaryKeyPropertyApiName: "artifactId",
-  titlePropertyApiName: "artifactId",
+  description: "A published WebAssembly binary artifact with provenance and publication metadata.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    artifactId: str(),
-    binaryPath: str(),
+    entityId: str(),
+    artifactDigest: str(),
+    publicationStatus: str(),
     provenanceEdnPath: str(),
     publicationEdnPath: str(),
-    buildTimestamp: ts(),
-    sizeBytes: int(),
-    isPublished: bool(),
-    schemeId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    publishedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -136,72 +181,24 @@ export const objKotobaCollection = defineObject({
   apiName: "KotobaCollection",
   displayName: "Kotoba Collection",
   pluralDisplayName: "Kotoba Collections",
-  description: "A Kotoba S-form collection entry that registers and indexes bunken scheme artifacts for discovery and consumption.",
-  primaryKeyPropertyApiName: "collectionId",
-  titlePropertyApiName: "collectionId",
+  description: "A Kotoba S-form collection entry that registers and indexes Bunken scheme artifacts.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    collectionId: str(),
+    entityId: str(),
     collectionName: str(),
-    registryPath: str(),
+    registryKey: str(),
     entryCount: int(),
-    lastSynced: ts(),
     isActive: bool(),
-    packageId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAppviewPackage = defineObject({
-  apiName: "AppviewPackage",
-  displayName: "Appview Package",
-  pluralDisplayName: "Appview Packages",
-  description: "An appview package that bundles a WASM bunken artifact with a Kotoba JSON-LD manifest for dApp consumption.",
-  primaryKeyPropertyApiName: "packageId",
-  titlePropertyApiName: "packageId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    packageId: str(),
-    packageName: str(),
-    kotodamaJsonldPath: str(),
-    entryPointPath: str(),
-    packageVersion: str(),
-    isDeployed: bool(),
-    artifactId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objBunkenTestSuite = defineObject({
-  apiName: "BunkenTestSuite",
-  displayName: "Bunken Test Suite",
-  pluralDisplayName: "Bunken Test Suites",
-  description: "A test suite (Vitest or CLJS parity test) that validates bunken scheme correctness and Kotoba collection integrity.",
-  primaryKeyPropertyApiName: "testSuiteId",
-  titlePropertyApiName: "testSuiteId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    testSuiteId: str(),
-    testSuiteName: str(),
-    testFilePath: str(),
-    runnerType: str(),
-    lastRunTimestamp: ts(),
-    passRate: dbl(),
-    schemeId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastSyncedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -211,39 +208,144 @@ export const objMigrationRecord = defineObject({
   apiName: "MigrationRecord",
   displayName: "Migration Record",
   pluralDisplayName: "Migration Records",
-  description: "A record of schema or data migration applied to bunken artifacts, tracked via migration.edn.",
-  primaryKeyPropertyApiName: "migrationId",
-  titlePropertyApiName: "migrationId",
+  description: "A record tracking schema or data migration between Bunken scheme versions.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    migrationId: str(),
+    entityId: str(),
     migrationName: str(),
+    fromVersion: str(),
+    toVersion: str(),
     migrationEdnPath: str(),
-    appliedTimestamp: ts(),
+    appliedAt: ts(),
     isReversible: bool(),
-    affectedEntityCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkSchemeProducesWasm = defineLink({
-  apiName: "schemeProducesWasm",
+export const objBunkenTestSuite = defineObject({
+  apiName: "BunkenTestSuite",
+  displayName: "Bunken Test Suite",
+  pluralDisplayName: "Bunken Test Suites",
+  description: "A Vitest-based test suite validating Bunken scheme parity and Kotoba collection behavior.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    suiteName: str(),
+    testFilePath: str(),
+    passCount: int(),
+    failCount: int(),
+    lastRunAt: ts(),
+    allPassed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objAppviewPackage = defineObject({
+  apiName: "AppviewPackage",
+  displayName: "Appview Package",
+  pluralDisplayName: "Appview Packages",
+  description: "An appview package manifest that bundles Kotoba JSON-LD and TypeScript source for deployment.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    packageName: str(),
+    packageVersion: str(),
+    kotobaJsonldPath: str(),
+    entryPointPath: str(),
+    buildTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkCompilesToWasmArtifact = defineLink({
+  apiName: "compilesToWasmArtifact",
   one: {
     object: objBunkenScheme,
     metadata: {
-      apiName: "producedArtifacts",
-      displayName: "producedArtifacts",
-      pluralDisplayName: "producedArtifacts",
+      apiName: "sourceSchemes",
+      displayName: "sourceSchemes",
+      pluralDisplayName: "sourceSchemes",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objWasmArtifact,
+    metadata: {
+      apiName: "compiledArtifacts",
+      displayName: "compiledArtifacts",
+      pluralDisplayName: "compiledArtifacts",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkRegisteredInCollection = defineLink({
+  apiName: "registeredInCollection",
+  one: {
+    object: objWasmArtifact,
+    metadata: {
+      apiName: "registeredArtifacts",
+      displayName: "registeredArtifacts",
+      pluralDisplayName: "registeredArtifacts",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKotobaCollection,
+    metadata: {
+      apiName: "collectionEntries",
+      displayName: "collectionEntries",
+      pluralDisplayName: "collectionEntries",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkMigratesFromScheme = defineLink({
+  apiName: "migratesFromScheme",
+  one: {
+    object: objMigrationRecord,
+    metadata: {
+      apiName: "migrationRecords",
+      displayName: "migrationRecords",
+      pluralDisplayName: "migrationRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objBunkenScheme,
     metadata: {
       apiName: "sourceScheme",
       displayName: "sourceScheme",
@@ -251,59 +353,13 @@ export const linkSchemeProducesWasm = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "schemeId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkWasmBundledInPackage = defineLink({
-  apiName: "wasmBundledInPackage",
+export const linkValidatesScheme = defineLink({
+  apiName: "validatesScheme",
   one: {
-    object: objWasmArtifact,
-    metadata: {
-      apiName: "containingPackages",
-      displayName: "containingPackages",
-      pluralDisplayName: "containingPackages",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objAppviewPackage,
-    metadata: {
-      apiName: "bundledArtifact",
-      displayName: "bundledArtifact",
-      pluralDisplayName: "bundledArtifact",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "artifactId",
-});
-
-export const linkPackageRegisteredInCollection = defineLink({
-  apiName: "packageRegisteredInCollection",
-  one: {
-    object: objAppviewPackage,
-    metadata: {
-      apiName: "registeredCollections",
-      displayName: "registeredCollections",
-      pluralDisplayName: "registeredCollections",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objKotobaCollection,
-    metadata: {
-      apiName: "containingPackages",
-      displayName: "containingPackages",
-      pluralDisplayName: "containingPackages",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "packageId",
-});
-
-export const linkSchemeValidatedByTest = defineLink({
-  apiName: "schemeValidatedByTest",
-  one: {
-    object: objBunkenScheme,
+    object: objBunkenTestSuite,
     metadata: {
       apiName: "validationSuites",
       displayName: "validationSuites",
@@ -312,7 +368,7 @@ export const linkSchemeValidatedByTest = defineLink({
     },
   },
   toMany: {
-    object: objBunkenTestSuite,
+    object: objBunkenScheme,
     metadata: {
       apiName: "validatedScheme",
       displayName: "validatedScheme",
@@ -320,43 +376,89 @@ export const linkSchemeValidatedByTest = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "schemeId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkMigrationAffectsScheme = defineLink({
-  apiName: "migrationAffectsScheme",
+export const linkBundlesPackage = defineLink({
+  apiName: "bundlesPackage",
   one: {
-    object: objMigrationRecord,
+    object: objKotobaCollection,
     metadata: {
-      apiName: "affectedSchemes",
-      displayName: "affectedSchemes",
-      pluralDisplayName: "affectedSchemes",
+      apiName: "bundledPackages",
+      displayName: "bundledPackages",
+      pluralDisplayName: "bundledPackages",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAppviewPackage,
+    metadata: {
+      apiName: "sourceCollection",
+      displayName: "sourceCollection",
+      pluralDisplayName: "sourceCollection",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "bunkenSchemeRegistryToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "bunkenSchemeRegistryGovernedRecords",
+      displayName: "bunkenSchemeRegistryGovernedRecords",
+      pluralDisplayName: "bunkenSchemeRegistryGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objBunkenScheme,
     metadata: {
-      apiName: "appliedMigration",
-      displayName: "appliedMigration",
-      pluralDisplayName: "appliedMigration",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "migrationId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "bunkenSchemeRegistryToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "bunkenSchemeRegistryDomainItems",
+      displayName: "bunkenSchemeRegistryDomainItems",
+      pluralDisplayName: "bunkenSchemeRegistryDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objBunkenScheme,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionCompileBunkenScheme = defineCreateObjectAction({
-  objectType: objWasmArtifact,
+  objectType: objBunkenScheme,
   apiName: "compile-bunken-scheme",
   displayName: "Compile Bunken Scheme",
-  description: "Compiles a BunkenScheme's CLJS source into a WASM artifact, generating provenance and publication metadata files.",
+  description: "Compiles a Bunken scheme .edn source into a WASM binary and updates the validation digest.",
   status: "active",
   parameterConfiguration: {
-    artifactId: reqStr(),
-    binaryPath: reqStr(),
-    provenanceEdnPath: reqStr(),
-    publicationEdnPath: reqStr(),
+    entityId: reqStr(),
+    schemeName: reqStr(),
+    sourceEdnPath: reqStr(),
+    compiledWasmPath: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -369,13 +471,13 @@ export const actionPublishWasmArtifact = defineCreateObjectAction({
   objectType: objWasmArtifact,
   apiName: "publish-wasm-artifact",
   displayName: "Publish WASM Artifact",
-  description: "Marks a WASM artifact as published, making it available for bundling into appview packages.",
+  description: "Publishes a compiled WASM artifact with provenance and publication metadata.",
   status: "active",
   parameterConfiguration: {
-    artifactId: reqStr(),
-    binaryPath: reqStr(),
+    entityId: reqStr(),
+    artifactDigest: reqStr(),
+    publicationStatus: reqStr(),
     provenanceEdnPath: reqStr(),
-    publicationEdnPath: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -388,32 +490,13 @@ export const actionRegisterInKotobaCollection = defineCreateObjectAction({
   objectType: objKotobaCollection,
   apiName: "register-in-kotoba-collection",
   displayName: "Register in Kotoba Collection",
-  description: "Adds an AppviewPackage entry to a KotobaCollection registry, updating the entry count and sync timestamp.",
+  description: "Registers a WASM artifact into a Kotoba S-form collection for ontology resolution.",
   status: "active",
   parameterConfiguration: {
-    collectionId: reqStr(),
+    entityId: reqStr(),
     collectionName: reqStr(),
-    registryPath: reqStr(),
+    registryKey: reqStr(),
     entryCount: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRunBunkenTestSuite = defineCreateObjectAction({
-  objectType: objBunkenTestSuite,
-  apiName: "run-bunken-test-suite",
-  displayName: "Run Bunken Test Suite",
-  description: "Executes a test suite against the current bunken scheme and updates the pass rate and last run timestamp.",
-  status: "active",
-  parameterConfiguration: {
-    testSuiteId: reqStr(),
-    testSuiteName: reqStr(),
-    testFilePath: reqStr(),
-    runnerType: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -426,13 +509,32 @@ export const actionApplyMigration = defineCreateObjectAction({
   objectType: objMigrationRecord,
   apiName: "apply-migration",
   displayName: "Apply Migration",
-  description: "Applies a migration record to affected bunken schemes, updating the applied timestamp and affected entity count.",
+  description: "Applies a schema migration between Bunken scheme versions and records the outcome.",
   status: "active",
   parameterConfiguration: {
-    migrationId: reqStr(),
+    entityId: reqStr(),
     migrationName: reqStr(),
-    migrationEdnPath: reqStr(),
-    appliedTimestamp: reqTs(),
+    fromVersion: reqStr(),
+    toVersion: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRunBunkenTestSuite = defineCreateObjectAction({
+  objectType: objBunkenTestSuite,
+  apiName: "run-bunken-test-suite",
+  displayName: "Run Bunken Test Suite",
+  description: "Executes the Vitest test suite for scheme parity and Kotoba collection validation.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    suiteName: reqStr(),
+    testFilePath: reqStr(),
+    passCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

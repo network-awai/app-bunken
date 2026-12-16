@@ -17,25 +17,40 @@ import type {
 
 export namespace BunkenTestSuite {
   export type PropertyKeys =
+    | 'allPassed'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
+    | 'failCount'
     | 'governanceStatus'
-    | 'lastRunTimestamp'
-    | 'passRate'
-    | 'runnerType'
-    | 'schemeId'
+    | 'lastRunAt'
+    | 'ontologyVerificationState'
+    | 'passCount'
+    | 'repositoryAnchorId'
+    | 'suiteName'
     | 'testFilePath'
-    | 'testSuiteId'
-    | 'testSuiteName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly validatedScheme: $SingleLinkAccessor<BunkenScheme>;
+    readonly validationSuites: BunkenScheme.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AllPassed'
+     */
+    readonly allPassed: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -51,9 +66,21 @@ export namespace BunkenTestSuite {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'FailCount'
+     */
+    readonly failCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -63,45 +90,39 @@ export namespace BunkenTestSuite {
     /**
      *   property status: active
      *
-     *   display name: 'LastRunTimestamp'
+     *   display name: 'LastRunAt'
      */
-    readonly lastRunTimestamp: $PropType['timestamp'] | undefined;
+    readonly lastRunAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PassRate'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly passRate: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RunnerType'
+     *   display name: 'PassCount'
      */
-    readonly runnerType: $PropType['string'] | undefined;
+    readonly passCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SchemeId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly schemeId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SuiteName'
+     */
+    readonly suiteName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'TestFilePath'
      */
     readonly testFilePath: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TestSuiteId'
-     */
-    readonly testSuiteId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'TestSuiteName'
-     */
-    readonly testSuiteName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -135,16 +156,16 @@ export interface BunkenTestSuite extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'BunkenTestSuite';
-  primaryKeyApiName: 'testSuiteId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: BunkenTestSuite.ObjectSet;
     props: BunkenTestSuite.Props;
     linksType: BunkenTestSuite.Links;
     strictProps: BunkenTestSuite.StrictProps;
-    requiredProps: 'testSuiteId';
+    requiredProps: 'entityId';
     apiName: 'BunkenTestSuite';
-    description: 'A test suite (Vitest or CLJS parity test) that validates bunken scheme correctness and Kotoba collection integrity.';
+    description: 'A Vitest-based test suite validating Bunken scheme parity and Kotoba collection behavior.';
     displayName: 'Bunken Test Suite';
     icon: {
       type: 'blueprint';
@@ -153,18 +174,30 @@ export interface BunkenTestSuite extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      validatedScheme: $ObjectMetadata.Link<BunkenScheme, false>;
+      validationSuites: $ObjectMetadata.Link<BunkenScheme, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'testSuiteId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AllPassed'
+       */
+      allPassed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -180,9 +213,21 @@ export interface BunkenTestSuite extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'FailCount'
+       */
+      failCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,45 +237,39 @@ export interface BunkenTestSuite extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastRunTimestamp'
+       *   display name: 'LastRunAt'
        */
-      lastRunTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastRunAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PassRate'
+       *   display name: 'OntologyVerificationState'
        */
-      passRate: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RunnerType'
+       *   display name: 'PassCount'
        */
-      runnerType: $PropertyDef<'string', 'nullable', 'single'>;
+      passCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SchemeId'
+       *   display name: 'RepositoryAnchorId'
        */
-      schemeId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SuiteName'
+       */
+      suiteName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'TestFilePath'
        */
       testFilePath: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TestSuiteId'
-       */
-      testSuiteId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TestSuiteName'
-       */
-      testSuiteName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -246,7 +285,7 @@ export interface BunkenTestSuite extends $ObjectTypeDefinition {
     };
     rid: 'ri.BunkenTestSuite';
     status: 'ACTIVE';
-    titleProperty: 'testSuiteId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -256,7 +295,7 @@ export const BunkenTestSuite = {
   type: 'object',
   apiName: 'BunkenTestSuite',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'testSuiteId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.BunkenTestSuite',

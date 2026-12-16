@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { BunkenScheme } from './BunkenScheme.js';
-import type { AppviewPackage } from './AppviewPackage.js';
+import type { KotobaCollection } from './KotobaCollection.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,45 +18,40 @@ import type {
 
 export namespace WasmArtifact {
   export type PropertyKeys =
-    | 'artifactId'
-    | 'binaryPath'
-    | 'buildTimestamp'
+    | 'artifactDigest'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPublished'
+    | 'ontologyVerificationState'
     | 'provenanceEdnPath'
     | 'publicationEdnPath'
-    | 'schemeId'
-    | 'sizeBytes'
+    | 'publicationStatus'
+    | 'publishedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly containingPackages: AppviewPackage.ObjectSet;
-    readonly sourceScheme: $SingleLinkAccessor<BunkenScheme>;
+    readonly compiledArtifacts: $SingleLinkAccessor<BunkenScheme>;
+    readonly registeredArtifacts: KotobaCollection.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactId'
+     *   display name: 'ArtifactDigest'
      */
-    readonly artifactId: $PropType['string'];
+    readonly artifactDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BinaryPath'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly binaryPath: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'BuildTimestamp'
-     */
-    readonly buildTimestamp: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -72,6 +67,12 @@ export namespace WasmArtifact {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -84,9 +85,9 @@ export namespace WasmArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'IsPublished'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isPublished: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -102,15 +103,21 @@ export namespace WasmArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'SchemeId'
+     *   display name: 'PublicationStatus'
      */
-    readonly schemeId: $PropType['string'] | undefined;
+    readonly publicationStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SizeBytes'
+     *   display name: 'PublishedAt'
      */
-    readonly sizeBytes: $PropType['integer'] | undefined;
+    readonly publishedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,16 +151,16 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'WasmArtifact';
-  primaryKeyApiName: 'artifactId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: WasmArtifact.ObjectSet;
     props: WasmArtifact.Props;
     linksType: WasmArtifact.Links;
     strictProps: WasmArtifact.StrictProps;
-    requiredProps: 'artifactId';
+    requiredProps: 'entityId';
     apiName: 'WasmArtifact';
-    description: 'A compiled WebAssembly binary produced from a bunken scheme, with associated provenance and publication metadata.';
+    description: 'A published WebAssembly binary artifact with provenance and publication metadata.';
     displayName: 'WASM Artifact';
     icon: {
       type: 'blueprint';
@@ -162,37 +169,31 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      containingPackages: $ObjectMetadata.Link<AppviewPackage, true>;
-      sourceScheme: $ObjectMetadata.Link<BunkenScheme, false>;
+      compiledArtifacts: $ObjectMetadata.Link<BunkenScheme, false>;
+      registeredArtifacts: $ObjectMetadata.Link<KotobaCollection, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'artifactId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactId'
+       *   display name: 'ArtifactDigest'
        */
-      artifactId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      artifactDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BinaryPath'
+       *   display name: 'CanonicalTargetId'
        */
-      binaryPath: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'BuildTimestamp'
-       */
-      buildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -208,6 +209,12 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -220,9 +227,9 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPublished'
+       *   display name: 'OntologyVerificationState'
        */
-      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -238,15 +245,21 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SchemeId'
+       *   display name: 'PublicationStatus'
        */
-      schemeId: $PropertyDef<'string', 'nullable', 'single'>;
+      publicationStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SizeBytes'
+       *   display name: 'PublishedAt'
        */
-      sizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -262,7 +275,7 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
     };
     rid: 'ri.WasmArtifact';
     status: 'ACTIVE';
-    titleProperty: 'artifactId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -272,7 +285,7 @@ export const WasmArtifact = {
   type: 'object',
   apiName: 'WasmArtifact',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'artifactId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.WasmArtifact',

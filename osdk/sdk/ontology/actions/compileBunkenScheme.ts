@@ -11,23 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace compileBunkenScheme {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    artifactId: {
-      displayName: 'ArtifactId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    binaryPath: {
-      displayName: 'BinaryPath';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    buildTimestamp: {
-      displayName: 'BuildTimestamp';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
+    };
+    compiledWasmPath: {
+      displayName: 'CompiledWasmPath';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -41,6 +35,12 @@ export namespace compileBunkenScheme {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -53,35 +53,35 @@ export namespace compileBunkenScheme {
       nullable: false;
       type: 'string';
     };
-    isPublished: {
-      displayName: 'IsPublished';
+    lastCompiledAt: {
+      displayName: 'LastCompiledAt';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'timestamp';
     };
-    provenanceEdnPath: {
-      displayName: 'ProvenanceEdnPath';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    schemeName: {
+      displayName: 'SchemeName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    publicationEdnPath: {
-      displayName: 'PublicationEdnPath';
+    sourceEdnPath: {
+      displayName: 'SourceEdnPath';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    schemeId: {
-      displayName: 'SchemeId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    sizeBytes: {
-      displayName: 'SizeBytes';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -98,32 +98,32 @@ export namespace compileBunkenScheme {
   };
 
   /**
-   * Compiles a BunkenScheme's CLJS source into a WASM artifact, generating provenance and publication metadata files.
+   * Compiles a Bunken scheme .edn source into a WASM binary and updates the validation digest.
    */
   export interface Params {
-    readonly artifactId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly binaryPath: ActionParam.PrimitiveType<'string'>;
-
-    readonly buildTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly compiledWasmPath: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly lastCompiledAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly provenanceEdnPath: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly publicationEdnPath: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly schemeId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly schemeName: ActionParam.PrimitiveType<'string'>;
 
-    readonly sizeBytes?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly sourceEdnPath: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -133,7 +133,7 @@ export namespace compileBunkenScheme {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Compiles a BunkenScheme's CLJS source into a WASM artifact, generating provenance and publication metadata files.
+     * Compiles a Bunken scheme .edn source into a WASM binary and updates the validation digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: compileBunkenScheme.Params,
@@ -148,34 +148,34 @@ export namespace compileBunkenScheme {
 }
 
 /**
- * Compiles a BunkenScheme's CLJS source into a WASM artifact, generating provenance and publication metadata files.
+ * Compiles a Bunken scheme .edn source into a WASM binary and updates the validation digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} artifactId
- * @param {ActionParam.PrimitiveType<"string">} binaryPath
- * @param {ActionParam.PrimitiveType<"timestamp">} [buildTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} compiledWasmPath
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
- * @param {ActionParam.PrimitiveType<"string">} provenanceEdnPath
- * @param {ActionParam.PrimitiveType<"string">} publicationEdnPath
- * @param {ActionParam.PrimitiveType<"string">} [schemeId]
- * @param {ActionParam.PrimitiveType<"integer">} [sizeBytes]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastCompiledAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} schemeName
+ * @param {ActionParam.PrimitiveType<"string">} sourceEdnPath
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface compileBunkenScheme extends ActionDefinition<compileBunkenScheme.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'compileBunkenScheme';
-    description: "Compiles a BunkenScheme's CLJS source into a WASM artifact, generating provenance and publication metadata files.";
+    description: 'Compiles a Bunken scheme .edn source into a WASM binary and updates the validation digest.';
     displayName: 'Compile Bunken Scheme';
     modifiedEntities: {
-      WasmArtifact: {
+      BunkenScheme: {
         created: true;
         modified: false;
       };

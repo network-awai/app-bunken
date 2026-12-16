@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { WasmArtifact } from './WasmArtifact.js';
 import type { KotobaCollection } from './KotobaCollection.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,32 +17,39 @@ import type {
 
 export namespace AppviewPackage {
   export type PropertyKeys =
-    | 'artifactId'
+    | 'buildTimestamp'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'entryPointPath'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isDeployed'
-    | 'kotodamaJsonldPath'
-    | 'packageId'
+    | 'kotobaJsonldPath'
+    | 'ontologyVerificationState'
     | 'packageName'
     | 'packageVersion'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly bundledArtifact: $SingleLinkAccessor<WasmArtifact>;
-    readonly registeredCollections: KotobaCollection.ObjectSet;
+    readonly sourceCollection: $SingleLinkAccessor<KotobaCollection>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactId'
+     *   display name: 'BuildTimestamp'
      */
-    readonly artifactId: $PropType['string'] | undefined;
+    readonly buildTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,6 +62,12 @@ export namespace AppviewPackage {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -77,21 +89,15 @@ export namespace AppviewPackage {
     /**
      *   property status: active
      *
-     *   display name: 'IsDeployed'
+     *   display name: 'KotobaJsonldPath'
      */
-    readonly isDeployed: $PropType['boolean'] | undefined;
+    readonly kotobaJsonldPath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'KotodamaJsonldPath'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly kotodamaJsonldPath: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'PackageId'
-     */
-    readonly packageId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -104,6 +110,12 @@ export namespace AppviewPackage {
      *   display name: 'PackageVersion'
      */
     readonly packageVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,16 +149,16 @@ export interface AppviewPackage extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'AppviewPackage';
-  primaryKeyApiName: 'packageId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: AppviewPackage.ObjectSet;
     props: AppviewPackage.Props;
     linksType: AppviewPackage.Links;
     strictProps: AppviewPackage.StrictProps;
-    requiredProps: 'packageId';
+    requiredProps: 'entityId';
     apiName: 'AppviewPackage';
-    description: 'An appview package that bundles a WASM bunken artifact with a Kotoba JSON-LD manifest for dApp consumption.';
+    description: 'An appview package manifest that bundles Kotoba JSON-LD and TypeScript source for deployment.';
     displayName: 'Appview Package';
     icon: {
       type: 'blueprint';
@@ -155,25 +167,30 @@ export interface AppviewPackage extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      bundledArtifact: $ObjectMetadata.Link<WasmArtifact, false>;
-      registeredCollections: $ObjectMetadata.Link<KotobaCollection, true>;
+      sourceCollection: $ObjectMetadata.Link<KotobaCollection, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'packageId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactId'
+       *   display name: 'BuildTimestamp'
        */
-      artifactId: $PropertyDef<'string', 'nullable', 'single'>;
+      buildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,6 +203,12 @@ export interface AppviewPackage extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,21 +230,15 @@ export interface AppviewPackage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDeployed'
+       *   display name: 'KotobaJsonldPath'
        */
-      isDeployed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      kotobaJsonldPath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'KotodamaJsonldPath'
+       *   display name: 'OntologyVerificationState'
        */
-      kotodamaJsonldPath: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'PackageId'
-       */
-      packageId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -237,6 +254,12 @@ export interface AppviewPackage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -249,7 +272,7 @@ export interface AppviewPackage extends $ObjectTypeDefinition {
     };
     rid: 'ri.AppviewPackage';
     status: 'ACTIVE';
-    titleProperty: 'packageId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +282,7 @@ export const AppviewPackage = {
   type: 'object',
   apiName: 'AppviewPackage',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'packageId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.AppviewPackage',

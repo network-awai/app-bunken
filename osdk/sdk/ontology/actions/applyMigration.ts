@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace applyMigration {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    affectedEntityCount: {
-      displayName: 'AffectedEntityCount';
+    appliedAt: {
+      displayName: 'AppliedAt';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
-    };
-    appliedTimestamp: {
-      displayName: 'AppliedTimestamp';
-      multiplicity: false;
-      nullable: false;
       type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -35,8 +35,20 @@ export namespace applyMigration {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    fromVersion: {
+      displayName: 'FromVersion';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -56,17 +68,29 @@ export namespace applyMigration {
     migrationEdnPath: {
       displayName: 'MigrationEdnPath';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    migrationId: {
-      displayName: 'MigrationId';
-      multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     migrationName: {
       displayName: 'MigrationName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    toVersion: {
+      displayName: 'ToVersion';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,28 +110,36 @@ export namespace applyMigration {
   };
 
   /**
-   * Applies a migration record to affected bunken schemes, updating the applied timestamp and affected entity count.
+   * Applies a schema migration between Bunken scheme versions and records the outcome.
    */
   export interface Params {
-    readonly affectedEntityCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly appliedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly appliedTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
+
+    readonly fromVersion: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly isReversible?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly migrationEdnPath: ActionParam.PrimitiveType<'string'>;
-
-    readonly migrationId: ActionParam.PrimitiveType<'string'>;
+    readonly migrationEdnPath?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly migrationName: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly toVersion: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace applyMigration {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Applies a migration record to affected bunken schemes, updating the applied timestamp and affected entity count.
+     * Applies a schema migration between Bunken scheme versions and records the outcome.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: applyMigration.Params,
@@ -132,29 +164,33 @@ export namespace applyMigration {
 }
 
 /**
- * Applies a migration record to affected bunken schemes, updating the applied timestamp and affected entity count.
+ * Applies a schema migration between Bunken scheme versions and records the outcome.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [affectedEntityCount]
- * @param {ActionParam.PrimitiveType<"timestamp">} appliedTimestamp
+ * @param {ActionParam.PrimitiveType<"timestamp">} [appliedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"string">} fromVersion
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isReversible]
- * @param {ActionParam.PrimitiveType<"string">} migrationEdnPath
- * @param {ActionParam.PrimitiveType<"string">} migrationId
+ * @param {ActionParam.PrimitiveType<"string">} [migrationEdnPath]
  * @param {ActionParam.PrimitiveType<"string">} migrationName
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} toVersion
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface applyMigration extends ActionDefinition<applyMigration.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'applyMigration';
-    description: 'Applies a migration record to affected bunken schemes, updating the applied timestamp and affected entity count.';
+    description: 'Applies a schema migration between Bunken scheme versions and records the outcome.';
     displayName: 'Apply Migration';
     modifiedEntities: {
       MigrationRecord: {
